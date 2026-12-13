@@ -1,5 +1,5 @@
-# npm / Node
-node_modules/
+# npm / Node（只排除根级，不误伤 vendor 内的 node_modules）
+/node_modules/
 *.tgz
 npm-debug.log*
 
