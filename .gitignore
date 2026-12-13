@@ -3,6 +3,9 @@
 *.tgz
 npm-debug.log*
 
+# release zip artifacts (rebuilt on demand, never committed)
+/releases/
+
 # DSH runtime artifacts (never ship)
 .deveco-stopped
 vendor/opencode-deveco/proxy-daemon.pid

@@ -1,3 +1,5 @@
+**简体中文** | [English](README.en.md)
+
 # dsh-deveco-connect
 
 将本机登录的 **DevEco Code 模型**（DeepSeek V4.1、GLM-5.3）接入 DSH：自动拉起并守护本地代理、
@@ -70,11 +72,26 @@ profile 层整块顶掉，所以 provider 必须写在 profile 这一层。本�
 
 ## 安装
 
-在 DSH 里用 `plugin_manager` 装本目录（`install_bundle`），或直接软链进 profile 的
-`node_modules`。装完重启 DSH（新包的 JS 模块要重新加载）。
+三种方式任选：
 
-重启后，profile 的 `llm-pi-ai` 配置里的 `deveco` provider 生效，模型选择器出现
-`DevEco Code` 下的 `DeepSeek V4.1 Flash 1017 (DevEco)` 与 `GLM-5.3 (DevEco)`。
+**npm**（推荐，包已发布到 npm）：
+
+```
+dsh plugin add dsh-deveco-connect
+```
+
+**GitHub**：
+
+```
+dsh plugin add github:liudengxing/dsh-deveco-connect
+```
+
+**本地链接**（开发调试时）：用 `plugin_manager` 的 `install_bundle` 装本目录，
+或直接软链进 profile 的 `node_modules`。
+
+装完重启 DSH（新包的 JS 模块要重新加载）。重启后，profile 的 `llm-pi-ai` 配置里的
+`deveco` provider 生效，模型选择器出现 `DevEco Code` 下的
+`DeepSeek V4.1 Flash 1017 (DevEco)` 与 `GLM-5.3 (DevEco)`。
 
 ## 排错
 

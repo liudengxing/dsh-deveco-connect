@@ -13,8 +13,9 @@
 //   GET  /v2/models             — lists available DevEco models (static + dynamic)
 //   GET  /v2/login              — triggers browser Huawei OAuth login (optional;
 //                                  if not logged in, the first request auto-triggers)
-//   GET  /v2/status             — { logged_in, user, expires_in_ms }
+//   GET  /v2/status             — { logged_in, user, real_name, expires_in_ms }
 //   GET  /v2/logout             — clears stored credentials
+//   POST /v2/import-jwt         — headless rescue: paste a JWT to sign in without a browser
 import http from "node:http";
 import crypto from "node:crypto";
 import { ACCESS_TOKEN_EXPIRES_MS, DEVECO_API_BASE, DEVECO_DEFAULTS, DEVECO_BASE_URL, DEVECO_EXIT_QUEUE_URL, EXIT_QUEUE_GRACE_MS, PLUGIN_VERSION, UPSTREAM_IDLE_TIMEOUT_MS, exposedModelId, log, maxConcurrency, maxQueue, normalizeAffinityId, queueCooldownMs, toolImprovementEnabled, upstreamModelId, } from "./config.js";
@@ -635,6 +636,7 @@ export class DevEcoProxy {
                 return this.json(res, 200, {
                     logged_in: loggedIn,
                     user: this.session?.userInfo?.userName ?? null,
+                    real_name: this.session?.userInfo?.isRealName ?? null,
                     expires_in_ms: this.session ? Math.max(0, this.session.expiresAt - Date.now()) : 0,
                 });
             }
@@ -654,6 +656,46 @@ export class DevEcoProxy {
                 resetModelCache();
                 return this.json(res, 200, { ok: true });
             }
+            if (p === "/import-jwt" && req.method === "POST") {
+                // Headless / remote-desktop rescue: the browser OAuth flow needs a
+                // desktop that can open 127.0.0.1. When that is unavailable the
+                // user pastes a JWT instead. Validate it through the exact same
+                // path the browser login uses (region + real-name checks), then
+                // persist it and install the session immediately.
+                const raw = (await this.readBody(req)).toString("utf8").trim();
+                let jwtToken = raw;
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === "object" && typeof parsed.jwt === "string") {
+                        jwtToken = parsed.jwt;
+                    }
+                }
+                catch {
+                    // Not JSON — treat the whole body as the raw token.
+                }
+                if (!jwtToken || jwtToken.split(".").length !== 3) {
+                    return this.json(res, 400, {
+                        ok: false,
+                        error: "invalid jwt: expected a JWT with three dot-separated parts",
+                    });
+                }
+                const userInfo = await this.loginService.getUserInfoFromJwt(jwtToken);
+                await this.tokenStore.save(jwtToken);
+                this.loginService.userInfo = userInfo;
+                this.session = {
+                    userInfo,
+                    accessToken: userInfo.accessToken,
+                    refreshToken: userInfo.refreshToken,
+                    expiresAt: Date.now() + ACCESS_TOKEN_EXPIRES_MS,
+                };
+                resetModelCache();
+                return this.json(res, 200, {
+                    ok: true,
+                    user: userInfo.userName ?? null,
+                    real_name: userInfo.isRealName,
+                    country_code: userInfo.countryCode,
+                });
+            }
             if (p === "/models") {
                 // A metadata read, never queued: making it wait behind a streaming turn
                 // would stall the client's model picker for as long as the turn runs.
@@ -666,9 +708,11 @@ export class DevEcoProxy {
                 // read them; clients that ignore them fall back to their own registry.
                 const data = Object.entries(cfg.models ?? {}).map(([id, info]) => ({
                     id: exposedModelId(id),
+                    name: info.name ?? exposedModelId(id),
                     object: "model",
                     ...(info.limit?.context ? { context_length: info.limit.context } : {}),
                     ...(info.limit?.output ? { max_output_tokens: info.limit.output } : {}),
+                    input_modalities: info.modalities?.input ?? ["text"],
                 }));
                 return this.json(res, 200, { object: "list", data });
             }
