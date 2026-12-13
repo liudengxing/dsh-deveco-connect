@@ -2,7 +2,7 @@
   "name": "dsh-deveco-connect",
   "displayName": "DevEco Code models",
   "description": "将本机登录的 DevEco Code 模型（DeepSeek V4.1、GLM-5.3）接入 DSH，自动拉起并守护本地代理、掉线自愈，状态页每次刷新读取运行状态、登录有效期与模型清单，支持文字与图片输入。",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "license": "MIT",
   "homepage": "https://github.com/liudengxing/dsh-deveco-connect#readme",
