@@ -1,0 +1,17 @@
+# npm / Node
+node_modules/
+*.tgz
+npm-debug.log*
+
+# DSH runtime artifacts (never ship)
+.deveco-stopped
+vendor/opencode-deveco/proxy-daemon.pid
+vendor/opencode-deveco/proxy.log
+vendor/opencode-deveco/proxy.log.err
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

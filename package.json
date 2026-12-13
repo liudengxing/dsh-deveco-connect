@@ -1,0 +1,44 @@
+{
+  "name": "dsh-deveco-connect",
+  "displayName": "DSH DevEco Connect",
+  "description": "把本机 DevEco Code 代理（opencode-deveco，127.0.0.1:17128）接进 DeepSeek Harness：管理代理进程（启动/停止/重启/看门狗/华为登录登出）、提供 deveco_proxy 工具与设置页，并自带 opencode-deveco 代理树。deveco 模型提供方在 profile 的 llm-pi-ai 配置里注册，本包零非内建依赖，任何解析路径都能加载。",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "lib/index.js",
+  "icon": "icon.svg",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "locale",
+    "cordis.patch.yml",
+    "icon.svg",
+    "stop-proxy-wmi.ps1",
+    "README.md",
+    "vendor"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  },
+  "peerDependencies": {},
+  "peerDependenciesMeta": {}
+}

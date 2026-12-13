@@ -1,0 +1,9 @@
+# dsh-deveco-connect — bundle patch
+#
+# 只插入自己这一行。provider 路由不在这里配置：deveco 的 provider 写在
+# profile 的 cordis.patch.yml 的 llm-pi-ai 块里（config.providers.deveco），
+# 那一层是最终生效层，bundle 补丁写进去也会被整块覆盖。本插件只负责代理
+# 管理（启动/停止/看门狗/路由/工具），零非内建依赖，任何解析路径都能加载。
+- insert:
+    - id: dsh-deveco-connect
+      name: dsh-deveco-connect

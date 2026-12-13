@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DevEco 连接（本地）",
+    "description": "在 DeepSeek Harness 里管理本机 DevEco Code 代理（opencode-deveco，127.0.0.1:17128）：启动/停止/重启、60 秒看门狗、华为登录登出、deveco_proxy 工具与设置页。自带 opencode-deveco 代理树；deveco 模型提供方在 profile 的 llm-pi-ai 配置里注册。"
+  }
+}
