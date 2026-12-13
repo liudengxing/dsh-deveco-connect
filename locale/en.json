@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "DevEco Connect (local)",
-    "description": "Manages the local DevEco Code proxy (opencode-deveco, 127.0.0.1:17128) inside DeepSeek Harness: start/stop/restart, a 60s watchdog, Huawei OAuth login/logout, the deveco_proxy tool and a settings page. Ships its own opencode-deveco tree; the deveco model provider is registered in the profile's llm-pi-ai config."
+    "title": "DevEco Code models",
+    "description": "Connects the DevEco Code models you are signed in to on this machine (DeepSeek V4.1, GLM-5.3) to DSH, brings the local proxy up and keeps it alive with self-healing restarts, reads run state, login expiry and the model list on every refresh of the status page, and supports text and image input."
   }
 }

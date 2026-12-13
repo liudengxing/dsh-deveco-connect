@@ -1,8 +1,9 @@
 # dsh-deveco-connect
 
-把本机 **DevEco Code 代理**（`opencode-deveco`，`127.0.0.1:17128`）接进 DeepSeek Harness：
-管理代理进程，并提供设置页、`deveco_proxy` 工具与状态路由。**自带 opencode-deveco 代理树**，
-零非内建依赖，任何解析路径都能加载。
+将本机登录的 **DevEco Code 模型**（DeepSeek V4.1、GLM-5.3）接入 DSH：自动拉起并守护本地代理、
+掉线自愈，状态页每次刷新读取运行状态、登录有效期与模型清单，支持文字与图片输入。
+
+代理是 `opencode-deveco`（`127.0.0.1:17128`），**随包自带**；零非内建依赖，任何解析路径都能加载。
 
 ## 它做什么
 
