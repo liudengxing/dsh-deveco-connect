@@ -28,6 +28,14 @@
   快捷方式启动、PATH 不含 node 时直接失败。现在插件解析绝对 node 路径（`DEVECO_NODE_EXE` → DSH 自带
   node → `process.execPath` → Electron 宿主 + `ELECTRON_RUN_AS_NODE=1`）传给脚本，并轮询等待最多
   15 秒。**为什么**：这是最初「启动失败」的根因，vendor 原样搬过来一直没修。
+- **重启竞态修复**：`stop-windows.ps1` 现在会先结束占用端口的代理所属的 node 守护进程
+  （命令行含 `daemon.js`），不再依赖本 vendor 目录的 pid 文件——否则另一份 checkout 的旧守护进程
+  会在代理被杀后把它重新拉起。`stopProxy` 在判定停止成功或回退 WMI 前等待端口释放（最多 3 秒）；
+  `start` / `restart` 只有在端口上响应的代理版本等于本包 vendor 版本时才判 `ok`。**为什么**：
+  旧守护进程占着 17128 时，新守护进程子进程报 `EADDRINUSE` 反复退出，而重启仍误报成功。
+- **启动脚本不再拖满 30 秒**：`runPowerShellFile` 改用 `spawn` 并以 `exit` 事件结算，不再等
+  PowerShell 拉起的常驻守护进程继承的 stdout/stderr 管道关闭（`execFile` 会一直等到 30s 超时）。
+  **为什么**：`start` / `restart` 明明成功却要卡满 30 秒，叠加停止耗时就超过前端 60 秒超时。
 - **过期代理检测**：代理 `/v2/status` 返回 `proxy_version`，插件对比自带 vendor 版本，不一致时状态页
   提示重启；旧代理进程占着 17128 时不会再被误当成新版启动成功。
 - **看门狗连续超时重启**：连续 3 次探测超时后按掉线处理并重启，避免代理挂死后看门狗永久不救。

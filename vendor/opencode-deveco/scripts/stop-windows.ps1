@@ -34,9 +34,24 @@ if (Test-Path $PidFile) {
 $conn = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
 if ($conn) {
   $procId = $conn.OwningProcess | Select-Object -First 1
-  Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
-  Write-Host "Stopped proxy (PID $procId) on port $Port."
-  $stopped = $true
+  # The pid file only covers a supervisor started from THIS vendor tree. A
+  # supervisor from another checkout (or a stale pid file) can still own the
+  # port; it would respawn its child right after we kill the listener. Look at
+  # the listener's parent and take the whole daemon tree down first.
+  $owner = Get-CimInstance Win32_Process -Filter "ProcessId=$procId" -ErrorAction SilentlyContinue
+  if ($owner -and $owner.ParentProcessId -gt 0) {
+    $parent = Get-CimInstance Win32_Process -Filter "ProcessId=$($owner.ParentProcessId)" -ErrorAction SilentlyContinue
+    if ($parent -and $parent.Name -eq "node.exe" -and $parent.CommandLine -match "daemon\.js" -and $parent.ProcessId -ne $PID) {
+      taskkill /PID $parent.ProcessId /T /F 2>&1 | Out-Null
+      Write-Host "Stopped supervisor (PID $($parent.ProcessId)) and its proxy child."
+      $stopped = $true
+    }
+  }
+  if (Get-Process -Id $procId -ErrorAction SilentlyContinue) {
+    Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
+    Write-Host "Stopped proxy (PID $procId) on port $Port."
+    $stopped = $true
+  }
 }
 
 if (-not $stopped) {
