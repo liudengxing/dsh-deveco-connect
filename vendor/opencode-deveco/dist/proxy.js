@@ -638,6 +638,7 @@ export class DevEcoProxy {
                     user: this.session?.userInfo?.userName ?? null,
                     real_name: this.session?.userInfo?.isRealName ?? null,
                     expires_in_ms: this.session ? Math.max(0, this.session.expiresAt - Date.now()) : 0,
+                    proxy_version: PLUGIN_VERSION,
                 });
             }
             if (p === "/login") {

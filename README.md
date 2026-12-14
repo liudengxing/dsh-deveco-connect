@@ -10,11 +10,14 @@
 ## 它做什么
 
 - **代理进程管理**：启动 / 停止 / 重启 / 60 秒看门狗 / 华为 OAuth 登录登出。
-  显式「停止」会暂停看门狗，代理保持关闭直到再次启动。
-- **`deveco_proxy` 工具**：`status | start | stop | restart | login | logout`，
+  显式「停止」会暂停看门狗，代理保持关闭直到再次启动。启动时自动解析 node 的绝对路径
+  （显式 `DEVECO_NODE_EXE` → DSH 自带 node → Electron 宿主），不依赖 PATH。
+  看门狗连续 3 次探测超时也会重启真正挂死的代理；设置页发现端口上的代理版本与插件不一致时会提示重启。
+- **`deveco_proxy` 工具**：`status | start | stop | restart | login | logout | import_jwt`，
   与设置页共用同一套服务。
-- **设置页 + 状态路由**：`/plugins/dsh-deveco-connect/{status,start,stop,restart,login,logout}`，
+- **设置页 + 状态路由**：`/plugins/dsh-deveco-connect/{status,start,stop,restart,login,logout,import-jwt}`，
   只接受回环请求。
+- **JWT 粘贴登录**：无浏览器 / 远程桌面环境可 `POST /import-jwt` 或直接在设置页粘贴 JWT 登录。
 - **自带 vendor**：`vendor/opencode-deveco/` 随包分发，代理根目录优先用它，
   找不到再回退到原 `dsh-connect-deveco` 的 vendor 树，也可用 `DEVECO_PROXY_ROOT`
   或配置项 `proxyRoot` 覆盖。
@@ -43,8 +46,11 @@
           - id: GLM-5.3-DevEco
             name: GLM-5.3 (DevEco)
             contextWindow: 170000
-            input: [text, image]
+            input: [text]
 ```
+
+> 模态以代理 `/v2/models` 的实测值为准（这里 GLM-5.3 仅 text）；DSH 的 `input` 只接受
+> `text` / `image`，上游若多报 `video` 等模态会被「复制推荐 llm-pi-ai 配置」自动过滤掉。
 
 DSH 的配置层是**覆盖**不是深合并：bundle 补丁写进 `llm-pi-ai` 的 `providers` 会被
 profile 层整块顶掉，所以 provider 必须写在 profile 这一层。本包的 `cordis.patch.yml`
@@ -69,6 +75,9 @@ profile 层整块顶掉，所以 provider 必须写在 profile 这一层。本�
 | --- | --- | --- |
 | `proxyRoot` | 自动 | 代理根目录；默认用包自带 vendor，回退原插件 vendor |
 | `enabled` | `true` | 状态页展示用 |
+| `provider` | `deveco` | 状态页「复制推荐配置」使用的 provider id |
+| `baseURL` | `http://127.0.0.1:17128/v2` | 状态页「复制推荐配置」使用的端点 |
+| `models` | 内置两个 | 静态兜底模型清单（代理不可用或未登录时展示） |
 
 ## 安装
 

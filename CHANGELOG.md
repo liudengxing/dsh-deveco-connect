@@ -22,6 +22,28 @@
 - 回归测试：`test/region.test.mjs` 覆盖时区判据、区域警示优先级与 JWT 提取边界。**为什么**：
   这些判据是用户可见的兜底逻辑，改动时容易静默回归。
 
+### Fixed
+
+- **启动不再依赖 PATH 里的 node**：`start-windows.ps1` 原来 `Start-Process -FilePath "node"`，DSH 从
+  快捷方式启动、PATH 不含 node 时直接失败。现在插件解析绝对 node 路径（`DEVECO_NODE_EXE` → DSH 自带
+  node → `process.execPath` → Electron 宿主 + `ELECTRON_RUN_AS_NODE=1`）传给脚本，并轮询等待最多
+  15 秒。**为什么**：这是最初「启动失败」的根因，vendor 原样搬过来一直没修。
+- **过期代理检测**：代理 `/v2/status` 返回 `proxy_version`，插件对比自带 vendor 版本，不一致时状态页
+  提示重启；旧代理进程占着 17128 时不会再被误当成新版启动成功。
+- **看门狗连续超时重启**：连续 3 次探测超时后按掉线处理并重启，避免代理挂死后看门狗永久不救。
+- **操作串行化**：start / stop / restart 统一进一条 promise 队列，不再用分开的单飞锁并发交叉。
+- **`/status` 并行探测**：`fetchStatus` 与 `fetchModels` 用 `Promise.all`，最坏耗时从 8 s 降到 4 s；
+  不再把 `apiKey` 返回给前端；新增显式 `modelsSource: 'live' | 'bootstrap'` 字段。
+- **配置片段使用真实 provider**：设置页「复制推荐 llm-pi-ai 配置」改用状态里的 `provider` 与
+  `baseURL`（bearer 仍是代理忽略的占位默认值 `deveco-local`）；输入模态按 DSH 支持的
+  `text` / `image` 过滤（代理上报的 `video` 会被剔除），并同步 README 示例：GLM-5.3 为 `[text]`。
+- **JWT 粘贴框体验**：输入 JWT 不再误清「已复制配置」提示；导入按钮在请求中禁用并显示进度，
+  非 2xx 会显示服务端返回的具体错误。
+- **状态页说明**：标注模型清单由代理缓存最长约 1 小时；文档补齐 `import_jwt`、`/import-jwt` 路由与
+  `provider` / `baseURL` / `models` 配置项。
+- 新增 `test/proxy.test.mjs` 与 `test/client.test.mjs`：覆盖 `deriveAuthState`、`normalizeModelRows`、
+  `resolveNodeExecutable`、`isLoopbackRequest` 与客户端 `buildYmlSnippet`。
+
 ## [0.1.3] - 2026-12-13
 
 ### Added

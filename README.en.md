@@ -14,11 +14,16 @@ non-builtin dependencies, so it loads under any resolution path.
 
 - **Proxy process management**: start / stop / restart / 60-second watchdog / Huawei OAuth
   login and logout. An explicit "stop" pauses the watchdog, leaving the proxy off until you
-  start it again.
-- **`deveco_proxy` tool**: `status | start | stop | restart | login | logout`, sharing the
-  same service as the settings page.
-- **Settings page + status routes**: `/plugins/dsh-deveco-connect/{status,start,stop,restart,login,logout}`,
+  start it again. Startup resolves an absolute node path (`DEVECO_NODE_EXE` → DSH's bundled
+  node → the Electron host) instead of relying on PATH. The watchdog also restarts a proxy
+  that times out three probes in a row, and the status page warns when the proxy on the port
+  reports a different version than the bundled vendor.
+- **`deveco_proxy` tool**: `status | start | stop | restart | login | logout | import_jwt`,
+  sharing the same service as the settings page.
+- **Settings page + status routes**: `/plugins/dsh-deveco-connect/{status,start,stop,restart,login,logout,import-jwt}`,
   accepting loopback requests only.
+- **Paste-a-JWT sign-in**: on headless / remote-desktop machines, `POST /import-jwt` (or the
+  settings page textarea) signs in without a browser.
 - **Bundled vendor**: `vendor/opencode-deveco/` ships with the package. The proxy root
   prefers it, falls back to the original `dsh-connect-deveco` vendor tree, and can also be
   overridden with `DEVECO_PROXY_ROOT` or the `proxyRoot` config key.
@@ -47,8 +52,12 @@ in the `llm-pi-ai` block:
           - id: GLM-5.3-DevEco
             name: GLM-5.3 (DevEco)
             contextWindow: 170000
-            input: [text, image]
+            input: [text]
 ```
+
+> Modalities follow the proxy's `/v2/models` response measured here (GLM-5.3 is text only).
+> DSH's `input` accepts only `text` / `image`; extra upstream modalities such as `video` are
+> filtered out by the "Copy recommended llm-pi-ai config" button.
 
 The DSH config layer **overrides** rather than deep-merges: a bundle patch written into
 `llm-pi-ai`'s `providers` is replaced wholesale by the profile layer, so the provider must be
@@ -74,6 +83,9 @@ leaves `llm-pi-ai` untouched.
 | --- | --- | --- |
 | `proxyRoot` | auto | Proxy root directory; defaults to the bundled vendor, falling back to the original plugin's vendor |
 | `enabled` | `true` | For the status page display |
+| `provider` | `deveco` | Provider id used by the "copy recommended config" snippet |
+| `baseURL` | `http://127.0.0.1:17128/v2` | Endpoint used by the "copy recommended config" snippet |
+| `models` | two built-ins | Static fallback catalog shown when the proxy is down or logged out |
 
 ## Installation
 

@@ -18,7 +18,8 @@ param(
   [string]$EntryJs = "",
   [string]$LogFile = "proxy.log",
   [int]$Port = 17128,
-  [switch]$NoWatchdog
+  [switch]$NoWatchdog,
+  [string]$NodeExe = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -30,6 +31,27 @@ if (-not $EntryJs) {
 }
 $EntryPath = Join-Path $ProjectRoot $EntryJs
 $LogPath = Join-Path $ProjectRoot $LogFile
+
+# Resolve an absolute node executable instead of relying on PATH:
+# Windows PowerShell's Start-Process does not reliably search PATH, which made
+# startup fail when DSH was launched from a shortcut without node in PATH.
+$NodeExe = if ($NodeExe) { $NodeExe } else { $env:DEVECO_NODE_EXE }
+if (-not $NodeExe -or -not (Test-Path $NodeExe)) {
+  $dshHost = $env:DSH_NODE_EXECUTABLE
+  if ($dshHost -and (Test-Path $dshHost)) {
+    $bundled = Join-Path (Split-Path -Parent $dshHost) "resources\runtime\primary-runtime\dependencies\node\bin\node.exe"
+    if (Test-Path $bundled) { $NodeExe = $bundled }
+    elseif (-not $NodeExe) { $NodeExe = $dshHost } # Electron exe; ELECTRON_RUN_AS_NODE=1 below
+  }
+}
+if (-not $NodeExe -or -not (Test-Path $NodeExe)) {
+  $cmd = Get-Command node -ErrorAction SilentlyContinue
+  if ($cmd) { $NodeExe = $cmd.Source }
+}
+if (-not $NodeExe -or -not (Test-Path $NodeExe)) {
+  Write-Error "node executable not found. Pass -NodeExe, set DEVECO_NODE_EXE, or put node on PATH."
+  exit 1
+}
 
 if (-not (Test-Path $EntryPath)) {
   Write-Error "Entry point not found at $EntryPath. Run 'npm run build' first."
@@ -47,10 +69,14 @@ if ($existing) {
 
 # Start hidden. -WindowStyle Hidden = no window at all.
 $env:DEVECO_PROXY_PORT = "$Port"
+# When the resolved executable is the Electron host (DeepSeek Harness.exe)
+# rather than a plain node.exe, ELECTRON_RUN_AS_NODE makes it behave as node.
+# node.exe ignores this variable.
+$env:ELECTRON_RUN_AS_NODE = "1"
 # The argument is quoted by hand: Start-Process does not quote a single
 # -ArgumentList value, so a project path containing a space would be split and
 # node would be handed a truncated module path.
-$proc = Start-Process -FilePath "node" `
+$proc = Start-Process -FilePath $NodeExe `
   -ArgumentList "`"$EntryPath`"" `
   -WorkingDirectory $ProjectRoot `
   -WindowStyle Hidden `
@@ -58,10 +84,16 @@ $proc = Start-Process -FilePath "node" `
   -RedirectStandardError "$LogPath.err" `
   -PassThru
 
-Start-Sleep -Seconds 2
+# Wait up to 15 s for the proxy to listen (slow machines / antivirus scans).
+$check = $null
+$deadline = (Get-Date).AddSeconds(15)
+while ((Get-Date) -lt $deadline) {
+  Start-Sleep -Milliseconds 500
+  $check = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
+  if ($check) { break }
+}
 
 # Verify it came up.
-$check = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
 if ($check) {
   $mode = if ($NoWatchdog) { "no watchdog" } else { "supervised" }
   Write-Host "Proxy started (PID $($proc.Id), $mode, no window)."
