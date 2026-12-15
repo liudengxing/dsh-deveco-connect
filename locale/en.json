@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "DevEco Code models",
-    "description": "Connects the DevEco Code models you are signed in to on this machine (DeepSeek V4.1, GLM-5.3) to DSH, brings the local proxy up and keeps it alive with self-healing restarts, reads run state, login expiry and the model list on every refresh of the status page, and supports text and image input."
+    "description": "Connects DevEco Code models to DSH through a local proxy, with browser login or manual JWT import."
   }
 }

@@ -2,10 +2,7 @@
 
 # dsh-deveco-connect
 
-Connects the **DevEco Code models** you are signed in to on this machine (DeepSeek V4.1,
-GLM-5.3) to DSH: it brings the local proxy up and keeps it alive with self-healing restarts,
-reads run state, login expiry and the model list on every refresh of the status page, and
-supports text and image input.
+Connects DevEco Code models to DSH through a local proxy, with browser login or manual JWT import.
 
 The proxy is `opencode-deveco` (`127.0.0.1:17128`), **bundled with the package**; it has no
 non-builtin dependencies, so it loads under any resolution path.

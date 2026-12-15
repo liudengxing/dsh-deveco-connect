@@ -3,7 +3,7 @@
 本文件记录 `dsh-deveco-connect` 的重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/)，
 每个版本标注变更的**原因**，而不只是列改动。
 
-## [Unreleased]
+## [0.2.0] - 2026-12-15
 
 ### Added
 
@@ -22,8 +22,20 @@
 - 回归测试：`test/region.test.mjs` 覆盖时区判据、区域警示优先级与 JWT 提取边界。**为什么**：
   这些判据是用户可见的兜底逻辑，改动时容易静默回归。
 
+### Changed
+
+- **DSH 0.3 兼容声明**：`engines.dsh` 从 `>=0.2.0-rc.2 <0.3.0` 改为 `^0.3.0-rc.2`，
+  明确支持 0.3.0-rc.2、0.3.0 正式版及后续 0.3.x。**为什么**：旧范围没有把 0.3 系列写进支持范围，
+  0.3.0 正式版会直接拒绝加载；新范围在 0.3.0-rc.2 上已实测主机工具、设置页 slot、路由认证和内置代理可用。
+- **统一对外简介**：npm `description`、DSH 语言包、README 与社区市场索引条目统一为
+  「将 DevEco Code 模型通过本地代理接入 DSH，支持浏览器登录或通过 JWT 手动导入。」
+  **为什么**：旧介绍冗长且各处不一致，新简介直接说明接入方式与两种登录方式。
+
 ### Fixed
 
+- **DSH 0.3.0-rc.2 路由认证兼容**：插件路由认证优先通过 `connection.authentication` 注入取得连接服务并调用
+  `connection.admit(req)`，同时保留旧 `requestRejection` 回退。**为什么**：新版改用 `admit` 契约，
+  沿用旧接口会让状态页和操作请求被误判为未授权。
 - **启动不再依赖 PATH 里的 node**：`start-windows.ps1` 原来 `Start-Process -FilePath "node"`，DSH 从
   快捷方式启动、PATH 不含 node 时直接失败。现在插件解析绝对 node 路径（`DEVECO_NODE_EXE` → DSH 自带
   node → `process.execPath` → Electron 宿主 + `ELECTRON_RUN_AS_NODE=1`）传给脚本，并轮询等待最多
