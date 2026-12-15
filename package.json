@@ -2,7 +2,7 @@
   "name": "dsh-deveco-connect",
   "displayName": "DevEco Code models",
   "description": "将 DevEco Code 模型通过本地代理接入 DSH，支持浏览器登录或通过 JWT 手动导入。",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "license": "MIT",
   "homepage": "https://github.com/liudengxing/dsh-deveco-connect#readme",

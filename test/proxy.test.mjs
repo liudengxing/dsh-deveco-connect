@@ -75,8 +75,9 @@ test('normalizeModelRows: malformed payload yields an empty list', () => {
 // resolveNodeExecutable
 // ---------------------------------------------------------------------------
 
+const WIN32 = path.win32;
 const DSH_HOST = 'D:\\Apps\\DSH\\DeepSeek Harness.exe';
-const BUNDLED = path.join(
+const BUNDLED = WIN32.join(
   'D:\\Apps\\DSH',
   'resources',
   'runtime',
@@ -93,6 +94,7 @@ test('resolveNodeExecutable: explicit DEVECO_NODE_EXE wins', () => {
     env: { DEVECO_NODE_EXE: explicit, DSH_NODE_EXECUTABLE: DSH_HOST },
     execPath: DSH_HOST,
     exists: (p) => p === explicit || p === BUNDLED,
+    pathImpl: WIN32,
   });
   assert.equal(got, explicit);
 });
@@ -102,6 +104,7 @@ test('resolveNodeExecutable: finds the node bundled beside the DSH host exe', ()
     env: { DSH_NODE_EXECUTABLE: DSH_HOST },
     execPath: DSH_HOST,
     exists: (p) => p === BUNDLED,
+    pathImpl: WIN32,
   });
   assert.equal(got, BUNDLED);
 });
@@ -112,6 +115,7 @@ test('resolveNodeExecutable: uses process.execPath when it is a node binary', ()
     env: {},
     execPath: nodeExe,
     exists: (p) => p === nodeExe,
+    pathImpl: WIN32,
   });
   assert.equal(got, nodeExe);
 });
@@ -121,6 +125,7 @@ test('resolveNodeExecutable: falls back to the Electron host exe when no node.ex
     env: { DSH_NODE_EXECUTABLE: DSH_HOST },
     execPath: DSH_HOST,
     exists: (p) => p === DSH_HOST,
+    pathImpl: WIN32,
   });
   assert.equal(got, DSH_HOST);
 });
@@ -130,6 +135,7 @@ test('resolveNodeExecutable: returns null so the script can try PATH', () => {
     env: {},
     execPath: 'C:\\unknown\\tool.exe',
     exists: () => false,
+    pathImpl: WIN32,
   });
   assert.equal(got, null);
 });

@@ -3,7 +3,7 @@
 本文件记录 `dsh-deveco-connect` 的重要变更。格式遵循 [Keep a Changelog](https://keepachangelog.com/)，
 每个版本标注变更的**原因**，而不只是列改动。
 
-## [0.2.1] - 2026-12-15
+## [0.2.2] - 2026-12-15
 
 ### Added
 
@@ -38,7 +38,8 @@
   沿用旧接口会让状态页和操作请求被误判为未授权。
 - **Node 22 下测试命令兼容**：`npm test` 显式列出三个测试文件，不再把 `test/` 目录交给 `node --test`。
   **为什么**：Node 22 不接受目录参数，GitHub Actions 发布校验会报 `Cannot find module .../test`；
-  显式文件在 Node 22/26、Windows/Linux 上行为一致。
+  显式文件在 Node 22/26、Windows/Linux 上行为一致。同时让 `resolveNodeExecutable` 可注入路径实现、
+  单测显式使用 `path.win32`，不再让 Linux CI 用 POSIX 语义断言 Windows 路径。
 - **启动不再依赖 PATH 里的 node**：`start-windows.ps1` 原来 `Start-Process -FilePath "node"`，DSH 从
   快捷方式启动、PATH 不含 node 时直接失败。现在插件解析绝对 node 路径（`DEVECO_NODE_EXE` → DSH 自带
   node → `process.execPath` → Electron 宿主 + `ELECTRON_RUN_AS_NODE=1`）传给脚本，并轮询等待最多
