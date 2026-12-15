@@ -5,8 +5,8 @@
     "zh": "DevEco 接入市场"
   },
   "description": {
-    "en": "A plugin market index for dsh-deveco-connect: connect the DevEco Code models signed in on this machine to DSH.",
-    "zh": "dsh-deveco-connect 插件市场索引：把本机登录的 DevEco Code 模型接入 DSH。"
+    "en": "A plugin market index for dsh-deveco-connect: connect DevEco Code models to DSH through a local proxy.",
+    "zh": "dsh-deveco-connect 插件市场索引：将 DevEco Code 模型通过本地代理接入 DSH。"
   },
   "metadata": {
     "categories": {
@@ -32,8 +32,8 @@
         "zh": "DevEco Code 模型接入"
       },
       "description": {
-        "en": "Connects the DevEco Code models you are signed in to on this machine (DeepSeek V4.1, GLM-5.3) to DSH, brings the local proxy up and keeps it alive with self-healing restarts, reads run state, login expiry and the model list on every refresh of the status page, and supports text and image input.",
-        "zh": "将本机登录的 DevEco Code 模型（DeepSeek V4.1、GLM-5.3）接入 DSH，自动拉起并守护本地代理、掉线自愈，状态页每次刷新读取运行状态、登录有效期与模型清单，支持文字与图片输入。"
+        "en": "Connects DevEco Code models to DSH through a local proxy, with browser login or manual JWT import.",
+        "zh": "将 DevEco Code 模型通过本地代理接入 DSH，支持浏览器登录或通过 JWT 手动导入。"
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij4KICA8cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iNDQiIGhlaWdodD0iNDQiIHJ4PSIxMCIgZmlsbD0iIzJiNmNmZiIvPgogIDxwYXRoIGQ9Ik0yNy41IDYgTDE0IDI2IGg4LjUgbC0zIDE2IEwzNCAyMSBoLTguNSB6IiBmaWxsPSIjZmZmZmZmIi8+CiAgPGNpcmNsZSBjeD0iMzYiIGN5PSIxMiIgcj0iNCIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iMC44NSIvPgo8L3N2Zz4K",
       "author": "liudengxing",
@@ -57,13 +57,13 @@
       },
       "versions": [
         {
-          "version": "0.1.3",
-          "publishTimestamp": 1797150137,
+          "version": "0.2.2",
+          "publishTimestamp": 1797322512,
           "source": {
             "type": "npm"
           },
           "engines": {
-            "dsh": ">=0.2.0-rc.2 <0.3.0"
+            "dsh": "^0.3.0-rc.2"
           }
         }
       ]
